@@ -1,5 +1,6 @@
-import { ArrowRight, Armchair } from "lucide-react";
+import { ArrowRight, Armchair, LucideAArrowDown } from "lucide-react";
 import { formatPrice } from "@/hooks/useSeatSelection";
+import { Button } from "../ui/button";
 
 type SelectionSummaryProps = {
   dateLabel: string;
@@ -42,15 +43,9 @@ export const SelectionSummary = ({ dateLabel, time, hall, seats, total, seatPric
         <span className="text-3xl font-bold">{formatPrice(total)}</span>
       </div>
 
-      <button
-        type="button"
-        disabled={seats.length === 0}
-        onClick={onContinue}
-        className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-900 py-3 font-semibold text-white disabled:cursor-not-allowed  dark:bg-[#E5E5E5] dark:text-black"
-      >
+      <Button type="button" size="lg" disabled={seats.length === 0} onClick={onContinue} className="mt-6 w-full bg-black text-white cursor-pointer">
         Continue <ArrowRight className="size-4" />
-      </button>
-
+      </Button>
       <p className="mt-4 text-center text-sm text-zinc-500">Seats are reserved when you confirm your booking.</p>
     </div>
   );

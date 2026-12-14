@@ -1,24 +1,39 @@
 "use client";
 
+import { useState } from "react";
 import { ArrowRight, Armchair, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MAX_SEATS, STANDARD_PRICE, VIP_PRICE, formatPrice, seatId, useSeatSelection } from "@/hooks/useSeatSelection";
 import { useBottomSheet } from "@/hooks/useBottomSheet";
+import { useTakenSeats } from "@/hooks/useTakenSeats";
+import { BookingDialog } from "./BookingDialog";
 import { SelectionSummary } from "./SelectionSummary";
 
 type SeatSectionProps = {
+  movieTitle: string;
   hall: string;
   dateLabel: string;
   time: string | null;
   takenSeats?: string[];
 };
 
-export const SeatSection = ({ hall, dateLabel, time, takenSeats }: SeatSectionProps) => {
-  const { config, rows, taken, selected, toggleSeat, total, handleKeyDown, isVip, seatPrice } = useSeatSelection(hall, takenSeats);
+export const SeatSection = ({ movieTitle, hall, dateLabel, time }: SeatSectionProps) => {
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const bookedSeats = useTakenSeats(movieTitle, dateLabel, time, hall, bookingOpen);
+  const { config, rows, taken, selected, toggleSeat, total, handleKeyDown, isVip, seatPrice } = useSeatSelection(hall, bookedSeats);
   const { isOpen, open, close } = useBottomSheet();
 
-  const seatCount = rows.length * config.columns - (config.removed as string[]).length;
-  const summary = <SelectionSummary dateLabel={dateLabel} time={time} hall={hall} seats={selected} total={total} seatPrice={seatPrice} />;
+  const removed = config.removed as string[];
+  const aisles = config.aislesAfter as number[];
+  const seatCount = rows.length * config.columns - removed.length;
+
+  const handleContinue = () => {
+    close();
+    setBookingOpen(true);
+  };
+
+  const summary = <SelectionSummary dateLabel={dateLabel} time={time} hall={hall} seats={selected} total={total} seatPrice={seatPrice} onContinue={handleContinue} />;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -58,9 +73,9 @@ export const SeatSection = ({ hall, dateLabel, time, takenSeats }: SeatSectionPr
                       {Array.from({ length: config.columns }, (_, i) => {
                         const n = i + 1;
                         const id = seatId(row, n);
-                        const gap = n > 1 && (config.aislesAfter as number[]).includes(n - 1);
+                        const gap = n > 1 && aisles.includes(n - 1);
 
-                        if ((config.removed as string[]).includes(id)) {
+                        if (removed.includes(id)) {
                           return <div key={id} className={cn("size-9 shrink-0", gap && "ml-6")} />;
                         }
 
@@ -134,13 +149,9 @@ export const SeatSection = ({ hall, dateLabel, time, takenSeats }: SeatSectionPr
               {selected.length} {selected.length === 1 ? "seat" : "seats"} selected
             </p>
           </div>
-          <button
-            type="button"
-            onClick={open}
-            className="flex cursor-pointer items-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 font-semibold text-white dark:bg-[#E5E5E5] dark:text-black"
-          >
+          <Button type="button" size="lg" onClick={open}>
             Review seats <ArrowRight className="size-4" />
-          </button>
+          </Button>
         </div>
       )}
 
@@ -162,6 +173,8 @@ export const SeatSection = ({ hall, dateLabel, time, takenSeats }: SeatSectionPr
           {summary}
         </div>
       </div>
+
+      {time && <BookingDialog open={bookingOpen} onOpenChange={setBookingOpen} movieTitle={movieTitle} dateLabel={dateLabel} time={time} hall={hall} seats={selected} total={total} />}
     </div>
   );
 };

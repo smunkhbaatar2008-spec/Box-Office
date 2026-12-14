@@ -62,3 +62,9 @@ export const getMovieById = cache(async (id: string) => {
 export const getMovieCredits = cache(async (id: string | number) => {
   return requestMovieData<Credits>(`${id}/credits`);
 });
+
+export const getTrailerKey = cache(async (id: string | number) => {
+  const { results } = await requestMovieData<{ results: { key: string; site: string; type: string }[] }>(`${id}/videos`);
+  const videos = results.filter((v) => v.site === "YouTube");
+  return (videos.find((v) => v.type === "Trailer") ?? videos[0])?.key;
+});
