@@ -18,7 +18,7 @@ export const HallsCategory = ({ q, hall }: HallsCategoryProps) => {
 
   const itemClass = (active: boolean) =>
     `px-4 py-1.5 rounded-full border text-sm whitespace-nowrap transition-colors ${
-      active ? "border-[#D6D3D1] dark:border-white/10 bg-black text-white dark:bg-white dark:text-black " : "bg-transparent border-white/10"
+      active ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-[#E5E5E5] dark:bg-[#E5E5E5] dark:text-[#0A0A0A]" : "border-[#E5E5E5] bg-white hover:bg-[#F5F5F5] dark:border-[#333333] dark:bg-white/5 dark:hover:bg-white/10"
     }`;
 
   return (

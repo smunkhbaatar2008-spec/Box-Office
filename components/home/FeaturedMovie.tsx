@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { ArrowRight, CalendarDays, Star, TicketSlash } from "lucide-react";
-import { Button } from "../ui/button";
 import { getNowPlayingMovies } from "@/lib/tmdb";
 import { GENRES } from "../Movie/MovieGenre";
+import Link from "next/link";
 
 export const FeaturedMovie = async () => {
   const movies = await getNowPlayingMovies();
@@ -33,15 +33,24 @@ export const FeaturedMovie = async () => {
       <span className="text-sm text-[#D4D4D8] line-clamp-3 max-w-2xl">{featured.overview}</span>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button className="w-full sm:w-43.5 h-12 rounded-xl bg-[#82181A] cursor-pointer">
-          <TicketSlash />
-          Get tickets
-          <ArrowRight />
-        </Button>
-        <Button className="w-full sm:w-34 h-12 rounded-xl border border-white dark:border-white/20">
-          <CalendarDays />
-          Browse lineup
-        </Button>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Link
+            href={`/movie/${featured.id}#booking`}
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-900 px-7 text-sm font-medium text-white transition hover:bg-red-800 sm:w-auto"
+          >
+            <TicketSlash className="size-4" />
+            Get tickets
+            <ArrowRight className="size-4" />
+          </Link>
+
+          <a
+            href="#now-showing"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-medium text-white transition hover:bg-white/10 sm:w-auto"
+          >
+            <CalendarDays className="size-4" />
+            Browse lineup
+          </a>
+        </div>
       </div>
     </div>
   );

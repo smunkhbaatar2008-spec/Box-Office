@@ -1,35 +1,18 @@
 import { KeyboardEvent, useMemo, useState } from "react";
-import { HALLS } from "@/constants/halls";
+import { MAX_SEATS, compareSeats, getHall, getRows, priceForSeat, seatId } from "@/lib/seats";
 
-export const STANDARD_PRICE = 20000;
-export const VIP_PRICE = 40000;
-export const MAX_SEATS = 8;
-
-export type HallConfig = {
-  rows: number;
-  columns: number;
-  aislesAfter: number[];
-  removed: string[];
-  vipRows: string[];
-};
-
-export const seatId = (row: string, num: number) => `${row}${num}`;
-export const formatPrice = (n: number) => `₮ ${n.toLocaleString("en-US")}`;
+export {
+  STANDARD_PRICE,
+  VIP_PRICE,
+  MAX_SEATS,
+  seatId,
+  formatPrice,
+  getHall,
+  getRows,
+  type HallConfig,
+} from "@/lib/seats";
 
 const NO_SEATS: string[] = [];
-
-const compareSeats = (a: string, b: string) => (a[0] === b[0] ? Number(a.slice(1)) - Number(b.slice(1)) : a.localeCompare(b));
-
-export const getHall = (hall: string): HallConfig => {
-  const halls = HALLS as unknown as Record<string, HallConfig>;
-  const key = String(hall)
-    .replace(/^hall\s*/i, "")
-    .trim()
-    .toUpperCase();
-  return halls[key] ?? halls.A;
-};
-
-export const getRows = (hall: string) => Array.from({ length: getHall(hall).rows }, (_, i) => String.fromCharCode(65 + i));
 
 export const useSeatSelection = (hall: string, takenSeats: string[] = NO_SEATS) => {
   const config = getHall(hall);
@@ -43,18 +26,20 @@ export const useSeatSelection = (hall: string, takenSeats: string[] = NO_SEATS) 
 
   const isVip = (row: string) => config.vipRows.includes(row);
   const isRemoved = (id: string) => removed.has(id);
-  const seatPrice = (id: string) => (isVip(id[0]) ? VIP_PRICE : STANDARD_PRICE);
+  const seatPrice = (id: string) => priceForSeat(hall, id);
 
   const toggleSeat = (id: string) => {
     if (taken.has(id) || removed.has(id)) return;
     setSelected((prev) => {
-      if (prev.includes(id)) return prev.filter((s) => s !== id);
-      if (prev.length >= MAX_SEATS) return prev;
-      return [...prev, id];
+      const current = prev.filter((s) => !taken.has(s));
+      if (current.includes(id)) return current.filter((s) => s !== id);
+      if (current.length >= MAX_SEATS) return current;
+      return [...current, id];
     });
   };
 
-  const total = selected.reduce((sum, id) => sum + seatPrice(id), 0);
+  const available = selected.filter((id) => !taken.has(id));
+  const total = available.reduce((sum, id) => sum + seatPrice(id), 0);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const id = (e.target as HTMLElement).dataset.seat;
@@ -73,7 +58,6 @@ export const useSeatSelection = (hall: string, takenSeats: string[] = NO_SEATS) 
 
     e.preventDefault();
 
-    // Байхгүй (removed) суудлыг алгасаад дараагийн суудал руу шилжинэ
     let r = row + dRow;
     let c = col + dCol;
     while (r >= 0 && r < rows.length && c >= 1 && c <= config.columns) {
@@ -91,7 +75,7 @@ export const useSeatSelection = (hall: string, takenSeats: string[] = NO_SEATS) 
     config,
     rows,
     taken,
-    selected: [...selected].sort(compareSeats),
+    selected: [...available].sort(compareSeats),
     toggleSeat,
     total,
     totalSeats,

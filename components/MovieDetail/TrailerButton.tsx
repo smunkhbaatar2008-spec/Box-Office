@@ -8,7 +8,7 @@ export const TrailerButton = ({ videoKey, title }: { videoKey: string; title: st
     <DialogTrigger className="flex w-fit cursor-pointer items-center gap-3 rounded-2xl border border-white/40 px-8 py-4 text-white hover:bg-white/10">
       <Play className="size-5" /> Watch trailer
     </DialogTrigger>
-    <DialogContent className="gap-4 rounded-2xl border border-zinc-200 bg-white p-4 text-zinc-900 sm:max-w-4xl dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50">
+    <DialogContent className="gap-4 rounded-2xl border border-[#E5E5E5] bg-white p-4 text-[#0A0A0A] sm:max-w-4xl dark:border-[#333333] dark:bg-[#171717] dark:text-[#FAFAFA]">
       <DialogTitle className="pr-10 text-base font-semibold">{title} · Official trailer</DialogTitle>
       <iframe
         className="aspect-video w-full rounded-xl"

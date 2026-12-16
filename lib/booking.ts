@@ -1,10 +1,11 @@
-import { put, list, del, BlobError } from "@vercel/blob";
+import { put, list, del, get, BlobError } from "@vercel/blob";
 
 export type Show = { movie: string; date: string; time: string; hall: string };
 
 export type Ticket = {
   id: string;
   show: Show;
+  poster?: string | null;
   seats: string[];
   customer: { fullName: string; phone: string };
   total: number;
@@ -59,6 +60,41 @@ export async function saveBooking(data: Omit<Ticket, "id" | "createdAt">): Promi
       const taken = ticket.seats.filter((s) => existing.includes(s));
       if (taken.length) return { ok: false, taken };
     }
+    throw error;
+  }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function readTicket(id: string): Promise<Ticket | null> {
+  if (!UUID.test(id)) return null;
+
+  const result = await get(`tickets/${id}.json`, { access: "private" });
+  if (result?.statusCode !== 200) return null;
+
+  return JSON.parse(await new Response(result.stream).text());
+}
+
+export type CheckIn = { checkedInAt: string };
+
+export async function readCheckIn(id: string): Promise<CheckIn | null> {
+  if (!UUID.test(id)) return null;
+  const result = await get(`checkins/${id}.json`, { access: "private" });
+  if (result?.statusCode !== 200) return null;
+  return JSON.parse(await new Response(result.stream).text());
+}
+
+export async function saveCheckIn(id: string): Promise<{ ok: true } | { ok: false; already: true }> {
+  try {
+    await put(`checkins/${id}.json`, JSON.stringify({ checkedInAt: new Date().toISOString() }), {
+      access: "private",
+      contentType: "application/json",
+      addRandomSuffix: false,
+      allowOverwrite: false, 
+    });
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof BlobError) return { ok: false, already: true };
     throw error;
   }
 }

@@ -3,7 +3,7 @@ import { getTakenSeats } from "@/app/actions/booking";
 
 const NO_SEATS: string[] = [];
 
-export const useTakenSeats = (movie: string, date: string, time: string | null, hall: string, refresh: boolean) => {
+export const useTakenSeats = (movie: string, date: string, time: string | null, hall: string, refresh = 0) => {
   const [booked, setBooked] = useState({ key: "", seats: NO_SEATS });
   const key = `${movie}|${date}|${time}|${hall}`;
 
