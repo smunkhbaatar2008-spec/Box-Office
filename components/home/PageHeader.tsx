@@ -18,7 +18,7 @@ export const PageHeader = () => {
         <Link
           href="/scan"
           aria-label="Scan a ticket"
-          className="flex size-9 items-center justify-center rounded-lg border border-black text-black hover:bg-black/5 dark:border-transparent dark:text-[#FAFAFA] dark:hover:bg-white/10">
+          className="flex size-9 items-center justify-center rounded-lg border  text-black hover:bg-black/5  dark:text-[#FAFAFA] dark:hover:bg-white/10">
           <ScanSquare className="size-4" />
         </Link>
         <ThemeToggle />
