@@ -49,6 +49,7 @@ export const BookingDialog = ({ open, onOpenChange, movieTitle, dateLabel, time,
       }
       setFullName("");
       setPhone("");
+      onOpenChange(false);
     } catch {
       setSubmitError("Something went wrong. Please try again.");
     } finally {
@@ -57,7 +58,7 @@ export const BookingDialog = ({ open, onOpenChange, movieTitle, dateLabel, time,
   };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !pending && onOpenChange(value)}>
+    <Dialog open={open && seats.length > 0} onOpenChange={(value) => !pending && onOpenChange(value)}>
       <DialogContent
         className="
       max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto
